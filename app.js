@@ -42,7 +42,7 @@
   function topic(id) { return D.topics[id - 1]; }
   function isPractice(t) { return t.category === "PRACTICE"; }
   function isLab(t) { return t.category === "LAB"; }
-  function mainTopics() { return D.topics.filter(function (t) { return !t.bonus; }); }
+  function mainTopics() { return D.topics.filter(function (t) { return !t.bonus && !t.caseStudy; }); }
   function bonusUnlocked() { return mainTopics().every(function (t) { return S.done[t.id]; }); }
   function locked(t) { return t.bonus && !bonusUnlocked(); }
   function nextTopic() {
@@ -73,7 +73,7 @@
   }
   function mustWatch(t) { return t.level >= 7; }
   function levelTag(t) {
-    return '<span class="lv' + (mustWatch(t) ? " hard" : "") + '">難度 ' + t.level + (mustWatch(t) ? " · 必看" : "") + "</span>";
+    return '<span class="lv' + (mustWatch(t) ? " hard" : "") + '">難度 ' + t.level + (mustWatch(t) ? " · 建議重溫" : "") + "</span>";
   }
   function record(qid, right) {
     var r = S.srs[qid] || { box: 0, due: null, right: 0, wrong: 0 };
@@ -106,6 +106,7 @@
       var q = list[i];
       var box = opts.mount;
       var html = '<div class="card"><div class="muted">第 ' + (i + 1) + " / " + list.length + " 題 · #" + q.topic + " " + esc(topic(q.topic).title) + "</div><p><b>" + code(q.text) + "</b></p>";
+      if (topic(q.topic).caseStudy) html += '<details open><summary>查看現場紀錄</summary><pre class="case-record">' + esc(topic(q.topic).exhibit) + '</pre></details>';
       if (q.fill) {
         html += '<form id="qf"><input type="text" id="qi" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="輸入完整指令或答案"><div class="row"><button class="primary">提交</button></div></form>';
       } else {
@@ -161,18 +162,34 @@
     var main = mainTopics(), done = main.filter(function (t) { return S.done[t.id]; }).length;
     var due = dueQuestions().length, next = nextTopic();
     var nextHtml = next
-      ? '<div class="muted">' + esc(D.modules[next.module].name) + "</div><h1>#" + next.id + " " + esc(next.title) + "</h1>" + levelTag(next) + ' <span class="muted">' + esc(next.action) + '</span><div class="row"><a class="btn primary" href="#topic/' + next.id + '">開始</a></div>'
+      ? '<div class="muted">' + esc(D.modules[next.module].name) + "</div><h1>#" + next.id + " " + esc(next.title) + "</h1>" + levelTag(next) + ' <span class="muted">' + (next.caseStudy ? "案例研習" : "先讀詳解，再做小測") + '</span><div class="row"><a class="btn primary" href="#topic/' + next.id + '">開始</a></div>'
       : "<h1>全部項目已完成</h1><p>繼續複習到期題目，或用 Subnet 和 CLI 訓練。</p>";
-    var modules = D.modules.map(function (m) {
+    var modules = D.modules.filter(function (m) { return !m.cases; }).map(function (m) {
       var n = m.ids.filter(function (id) { return S.done[id]; }).length;
       return '<div class="muted">' + esc(m.name) + " · " + n + "/" + m.ids.length + '</div><div class="bar"><i style="width:' + Math.round(n / m.ids.length * 100) + '%"></i></div>';
     }).join("");
     var attempts = Object.keys(S.srs).reduce(function (s, k) { return s + S.srs[k].right + S.srs[k].wrong; }, 0);
     var rights = Object.keys(S.srs).reduce(function (s, k) { return s + S.srs[k].right; }, 0);
-    app.innerHTML = storageNotice() +
+    app.innerHTML = storageNotice() + caseHero() +
       '<div class="stats"><div class="stat"><b>' + done + "/" + main.length + '</b><span class="muted">主線進度</span></div><div class="stat"><b>' + due + '</b><span class="muted">待複習</span></div><div class="stat"><b>' + (attempts ? Math.round(rights / attempts * 100) + "%" : "—") + '</b><span class="muted">答對率</span></div></div>' +
       (due ? '<div class="notice">有 ' + due + ' 題待複習。<a href="#review">先複習</a>，效果比直接看新片好。</div>' : "") +
       '<div class="card">' + nextHtml + '</div><div class="card"><h2 style="margin-top:0">各 Module 進度</h2>' + modules + "</div>";
+  }
+  function caseHero() {
+    var cases = D.topics.filter(function (t) { return t.caseStudy; });
+    var next = cases.find(function (t) { return !S.done[t.id]; });
+    return '<section class="hero"><small>CCNA → CCNP ENTERPRISE</small><h1>' + (next ? esc(next.title) : '案例課已完成') + '</h1><p>' +
+      (next ? '先讀判斷方法，再用現場紀錄解三題。每題揀答案前，試講出支持你判斷的證據。' : '到弱點頁重溫曾經答錯的案例。') +
+      '</p><a class="btn" href="' + (next ? '#topic/' + next.id : '#weak') + '">' + (next ? '開始案例課' : '溫習弱點') + '</a></section>';
+  }
+  function path() {
+    app.innerHTML = caseHero() + '<h2>學習路線</h2><p>先用 CCNA 基礎課建立概念，再做下面的跨主題案例。進階路線暫選 Enterprise，先 ENCOR 核心，再 ENARSI 路由排錯。</p>' +
+      '<a class="case-link" href="#list">CCNA 基礎課 · 原有 99 項</a>' +
+      D.modules.filter(function (m) { return m.cases; }).map(function (m) {
+        return '<section class="card"><h2>' + esc(m.name) + '</h2>' + m.ids.map(function (id) {
+          return '<a class="case-link" href="#topic/' + id + '">' + (S.done[id] ? '✓ ' : '') + esc(topic(id).title) + '</a>';
+        }).join('') + '</section>';
+      }).join('') + '<div class="card"><h2>之後點讀</h2><p>CCNA 按網絡基礎、接入、IP 連通、服務、安全及自動化查漏。ENCOR 再加深架構、虛擬化、基建、監測、安全與自動化。ENARSI 用路由、VPN 與服務故障串連各章。案例屬專題練習，備考範圍請逐項對照考綱。</p><a href="https://learningnetwork.cisco.com/s/certification-exam-topics">Cisco 官方考綱</a></div>';
   }
   function storageNotice() {
     return storageOk ? "" : '<div class="notice">瀏覽器無法儲存資料，進度可能會消失。請換一個瀏覽器或關閉私密瀏覽。</div>';
@@ -269,9 +286,16 @@
     }
     var c = D.content[id], qs = questions(id).filter(function (q) { return !S.flags[q.id]; });
     var pending = qs.filter(function (q) { return !S.srs[q.id]; });
-    var study = notes(c) + explain(id);
+    var foundation = t.caseStudy && !locked(topic(t.reference)) ? '<a class="case-link" href="#topic/' + t.reference + '">重溫基礎 · ' + esc(topic(t.reference).title) + '</a>' : '';
+    var related = t.caseStudy ? [] : D.topics.filter(function (other) {
+      return other.caseStudy && topic(other.reference).module === t.module;
+    });
+    var study = notes(c) + explain(id) + foundation + related.map(function (other) {
+      return '<a class="case-link" href="#topic/' + other.id + '">應用案例 · ' + esc(other.title) + '</a>';
+    }).join("");
     var bind = function (btn, fn) { var el = document.getElementById(btn); if (el) el.onclick = fn; };
     function runQuiz(list, scored) {
+      window.scrollTo(0, 0);
       app.innerHTML = head + '<div id="qz"></div>';
       quiz(list, {
         mount: document.getElementById("qz"), record: scored,
@@ -279,10 +303,11 @@
           if (scored) {
             var r = latestRight(qs);
             S.pre[id] = { r: r, n: qs.length, d: today() };
-            if (r === qs.length && !mustWatch(t) && !S.done[id]) { S.done[id] = today(); S.skip[id] = true; }
+            if (r === c.q.length && !mustWatch(t) && !S.done[id]) { S.done[id] = today(); S.skip[id] = true; }
             save();
           }
           topicPage(id);
+          window.scrollTo(0, 0);
         }
       });
     }
@@ -295,28 +320,27 @@
 
     // 1 未做先測：先讀筆記及詳解，再做題
     if (!S.done[id] && (pending.length || !S.pre[id])) {
-      app.innerHTML = head + '<div class="card"><p>先讀下面的筆記（約 2–5 分鐘），然後做 ' + qs.length + " 題。" + (mustWatch(t) ? "這是必看主題，做完題仍建議看影片：" : "全對就可以略過影片：") + "<b>" + esc(t.action) + '</b></p><div class="row"><button class="primary" id="go">開始小測</button></div></div>' + study +
-        '<div class="row"><button class="primary" id="go2">讀完，開始小測</button></div>';
-      bind("go", function () { runQuiz(pending.length ? pending : qs, true); });
+      app.innerHTML = head + study + '<div class="card"><h2>檢查理解</h2><p>' + (pending.length || qs.length) + ' 題。' + (mustWatch(t) ? '呢課較難，全對亦建議重溫教材。' : '三題全對可自動完成。') + '</p>' +
+        (qs.length ? '<button class="primary" id="go2">讀完，開始小測</button>' : '<a href="#data">請先恢復已回報的題目</a>') + '</div>';
       bind("go2", function () { runQuiz(pending.length ? pending : qs, true); });
       return;
     }
-    var redo = '<button id="redo">重做小測（不計分）</button>';
+    var redo = qs.length ? '<button id="redo">' + (S.done[id] ? "重做小測（不計分）" : "重新評估") + "</button>" : "";
     // 2 已測未完成：按結果決定看不看影片
     if (!S.done[id]) {
-      var pre = S.pre[id], r = latestRight(qs), all = r === qs.length;
-      var msg = all
+      var r = latestRight(qs), all = r === c.q.length;
+      var msg = all && mustWatch(t)
         ? "全部答對。不過這是難度 " + t.level + " 的必看主題，3 題不足以證明完全掌握，建議仍然看影片。"
-        : "答對 " + r + "/" + qs.length + "。建議：<b>" + esc(t.action) + "</b>，重點看答錯的部分，看完再重做小測。";
-      app.innerHTML = head + '<div class="notice">' + msg + '</div><div class="row"><button class="primary" id="watched">看完影片，標記完成</button>' + redo + '<button class="link" id="skipv">' + (all ? "我有信心，略過影片" : "不看影片，直接完成") + "</button></div>" + study +
+        : "答對 " + r + "/" + qs.length + (r <= 1 ? "。先重溫教材，再重新評估。建議：<b>" : "。重讀錯題解析，再重新評估。建議：<b>") + esc(t.action) + "</b>，重點看答錯的部分，看完再重做小測。";
+      app.innerHTML = head + '<div class="notice">' + msg + '</div><div class="row"><button class="primary" id="watched">重溫後標記完成</button>' + redo + '<button class="link" id="skipv">' + (all ? "我有信心，略過影片" : "不看影片，直接完成") + "</button></div>" + study +
         '<p class="muted">搜題關鍵字：' + esc(t.keywords) + "</p>";
       bind("watched", function () { markDone(false); });
       bind("skipv", function () { markDone(true); });
-      bind("redo", function () { runQuiz(qs, false); });
+      bind("redo", function () { runQuiz(qs, true); });
       return;
     }
     // 3 已完成
-    app.innerHTML = head + (S.skip[id] ? '<div class="notice">先測全對，已略過影片。日後複習答錯，就回看這段影片。</div>' : "") + study + neighbours(t) +
+    app.innerHTML = head + (S.skip[id] ? '<div class="notice">已完成，並選擇略過影片。日後複習答錯，就回看這段影片。</div>' : "") + study + neighbours(t) +
       '<div class="row">' + redo + '<button class="link" id="undo">取消完成</button></div>';
     bind("redo", function () { runQuiz(qs, false); });
     bind("undo", function () { toggleDone(id, false); topicPage(id); });
@@ -438,7 +462,7 @@
     var flagged = Object.keys(S.flags);
     app.innerHTML = '<h1>資料與備份</h1>' + storageNotice() +
       '<div class="card"><h2 style="margin-top:0">備份進度</h2><p class="muted">進度只存在這個瀏覽器。清除瀏覽器資料會令進度消失，建議每星期備份一次。</p><div class="row"><button class="primary" id="ex">下載備份</button><label class="btn">匯入備份<input type="file" id="im" accept="application/json,.json" hidden></label></div><div id="dm" class="muted"></div></div>' +
-      '<div class="card"><h2 style="margin-top:0">貼給 Claude 要新題</h2><textarea id="tx" readonly>' + esc(exportText()) + '</textarea><div class="row"><button id="cp">複製</button></div></div>' +
+      '<div class="card"><h2 style="margin-top:0">複製弱點，請導師出新題</h2><textarea id="tx" readonly>' + esc(exportText()) + '</textarea><div class="row"><button id="cp">複製</button></div></div>' +
       '<div class="card"><h2 style="margin-top:0">已回報的題目（' + flagged.length + "）</h2>" + (flagged.length ? flagged.map(function (id) {
         return '<div class="item"><span style="flex:1">' + esc(id) + '</span><button class="link" data-unflag="' + esc(id) + '">恢復</button></div>';
       }).join("") : '<div class="muted">沒有。</div>') + "</div>";
@@ -477,7 +501,7 @@
     clearInterval(timerId);
     var parts = (location.hash || "#home").slice(1).split("/"), page = parts[0];
     document.querySelectorAll("nav a").forEach(function (a) { a.classList.toggle("on", a.dataset.nav === page); });
-    var pages = { home: home, list: list, review: review, subnet: subnet, cli: cli, weak: weak, data: data };
+    var pages = { home: home, path: path, list: list, review: review, subnet: subnet, cli: cli, weak: weak, data: data };
     if (page === "topic") topicPage(Number(parts[1]));
     else if (pages[page]) pages[page]();
     else notFound();

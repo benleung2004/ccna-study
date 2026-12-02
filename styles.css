@@ -53,3 +53,31 @@ details summary { cursor: pointer; font-weight: 600; }
 .exp h3 { font-size: .95rem; margin: 14px 0 4px; }
 .exp p { margin: 4px 0; white-space: pre-line; }
 .timer { font: 700 1.4rem ui-monospace, Menlo, monospace; }
+
+:root { --accent: #135c59; --accent-text: white; --bg: #f2f5f4; }
+@media (prefers-color-scheme: dark) {
+  :root { --accent: #89d9c9; --accent-text: #102825; --bg: #101b20; }
+}
+body { line-height: 1.7; }
+header { justify-content: center; }
+main { padding-bottom: max(32px, env(safe-area-inset-bottom)); }
+h1 { font-size: clamp(1.45rem, 4vw, 2rem); letter-spacing: -.035em; }
+.hero { background: #123c41; color: white; border-radius: 16px; padding: clamp(20px,5vw,36px); margin-bottom: 16px; }
+.hero p { max-width: 48ch; color: #d4e8e3; }
+.hero .btn { background: #dbf5df; color: #123c41; font-weight: 650; }
+.hero small { color: #acddce; letter-spacing: .06em; }
+.card { padding: clamp(15px,3vw,24px); border-radius: 14px; }
+button,.btn,nav a,summary { min-height: 44px; }
+nav a { display: inline-flex; align-items: center; }
+.opt { padding: 12px; }
+.case-record { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.case-link { display:block; padding: 12px 0; border-bottom: 1px solid var(--line); text-decoration:none; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (max-width:600px) {
+  header { display:block; padding: 4px 12px; }
+  nav { padding-bottom: 2px; }
+  main { padding: 12px 12px max(32px,env(safe-area-inset-bottom)); }
+  .brand { display:block; }
+  .row .primary { flex-grow:1; text-align:center; }
+  .link { min-height:44px; }
+}

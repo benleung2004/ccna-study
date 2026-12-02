@@ -1,0 +1,11 @@
+{
+  "name": "Network Study · CCNA / CCNP",
+  "short_name": "Network Study",
+  "lang": "zh-Hant",
+  "start_url": "./index.html#home",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f5f4",
+  "theme_color": "#123c41",
+  "icons": [{"src":"touch-icon.png","sizes":"180x180","type":"image/png"}]
+}
