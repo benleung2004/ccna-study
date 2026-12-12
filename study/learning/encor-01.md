@@ -366,6 +366,8 @@ show vrf、show ip route vrf RED、ping vrf RED <IP>。
 
 LAB-ADV-004。兩個 VRF 用同一 Prefix，證明只在各自表查找。
 
+[LAB-ADV-004](https://github.com/benleung2004/ccna-study/blob/main/study/learning/labs-professional.md#lab-adv-004)
+
 #### 複習摘要
 
 VRF 由入埠或服務上下文選表。
@@ -428,6 +430,8 @@ show interfaces Tunnel0、show ip route <underlay-peer>、從 tunnel IPv4 ping o
 #### 實驗及文字推演
 
 LAB-ADV-005 中比較未加密 GRE 和 IPsec VTI 的證據。
+
+[LAB-ADV-005](https://github.com/benleung2004/ccna-study/blob/main/study/learning/labs-professional.md#lab-adv-005)
 
 #### 複習摘要
 
@@ -936,6 +940,8 @@ Seeing Established 當已交換全部前綴；用 network 宣告 RIB 沒有 exac
 #### 實驗及文字推演
 
 LAB-ADV-002 基於兩個 private AS 與 Loopback。
+
+[LAB-ADV-002](https://github.com/benleung2004/ccna-study/blob/main/study/learning/labs-professional.md#lab-adv-002)
 
 #### 複習摘要
 

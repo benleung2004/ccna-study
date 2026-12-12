@@ -53,6 +53,8 @@ show bgp ipv4 unicast <prefix>、show ip route、比較 Best path 標示與下�
 
 LAB-ADV-002 擴充兩條宣告，人工標示比較先後。
 
+[LAB-ADV-002](https://github.com/benleung2004/ccna-study/blob/main/study/learning/labs-professional.md#lab-adv-002)
+
 #### 複習摘要
 
 先判有效然後才比較 BGP 屬性與系統 RIB 選擇。
@@ -116,6 +118,8 @@ show ip protocols、show ip ospf database external、show ip route、show route-
 
 LAB-ADV-003，觀察白名單與非白名單。
 
+[LAB-ADV-003](https://github.com/benleung2004/ccna-study/blob/main/study/learning/labs-professional.md#lab-adv-003)
+
 #### 複習摘要
 
 有意引入、可辨來源、避免回流。
@@ -143,11 +147,13 @@ HSRP/VRRP 提供虛擬閘道的主備；GLBP 設計可讓多個 Forwarder 使用
 
 #### 技術為何存在
 
-HSRP/VRRP 提供虛擬閘道的主備；GLBP 設計可讓多個 Forwarder 使用不同虛擬 MAC 分擔用戶。追蹤影響優先度，Preempt 控制高優先是否取回角色。
+FHRP 減少端點需手動更改 Default Gateway 的情況，維持單一可用的虛擬閘道。
 
 #### 運作原理
 
 HSRP/VRRP 提供虛擬閘道的主備；GLBP 設計可讓多個 Forwarder 使用不同虛擬 MAC 分擔用戶。追蹤影響優先度，Preempt 控制高優先是否取回角色。
+
+候選裝置交換同 group 的狀態，主用負責虛擬 IP/MAC。適用的追蹤項目可調整優先度。切換須同時滿足 VLAN、上游、鄰居快取與回程。
 
 #### 重要概念
 
@@ -368,6 +374,8 @@ show logging、show snmp、show flow monitor <name> cache、show flow exporter s
 
 LAB-ADV-006，比較只有 Syslog 的限制與加 FNF 後能知的範圍。
 
+[LAB-ADV-006](https://github.com/benleung2004/ccna-study/blob/main/study/learning/labs-professional.md#lab-adv-006)
+
 #### 複習摘要
 
 按證據用途選收集方式，確認時間和覆蓋率。
@@ -431,6 +439,8 @@ show monitor session 1，確認來源、方向、目的，Wireshark 或模擬輸
 
 LAB-ADV-006 紙上選擇兩個監測點與只讀流量範圍。
 
+[LAB-ADV-006](https://github.com/benleung2004/ccna-study/blob/main/study/learning/labs-professional.md#lab-adv-006)
+
 #### 複習摘要
 
 鏡像複本受來源、方向、容量和權限限制。
@@ -493,6 +503,8 @@ show ip sla statistics、show track 10、show ip route。
 #### 實驗及文字推演
 
 LAB-ADV-006，停對端探測回覆並對比狀態。
+
+[LAB-ADV-006](https://github.com/benleung2004/ccna-study/blob/main/study/learning/labs-professional.md#lab-adv-006)
 
 #### 複習摘要
 
@@ -708,11 +720,13 @@ Authentication 證明誰，Authorization 判可執行動作，Accounting 提供�
 
 #### 技術為何存在
 
-Authentication 證明誰，Authorization 判可執行動作，Accounting 提供活動記錄。TACACS+ 常在設備管理與指令授權；RADIUS 常見於接入驗證。
+安全控制的目的在可預測地限制訪問及保存可稽核的證據，保護設備控制與正常流量。
 
 #### 運作原理
 
 Authentication 證明誰，Authorization 判可執行動作，Accounting 提供活動記錄。TACACS+ 常在設備管理與指令授權；RADIUS 常見於接入驗證。
+
+封包從入埠依介面屬性、接入認證、安全策略和 routing 查表。到設備本身的流量可能進 CPU，控制面 Policy 另處理。每個控制應有清楚的允許條件和回復路徑。
 
 #### 重要概念
 
@@ -742,6 +756,8 @@ show aaa servers（支援時）、show users、TACACS/RADIUS server logs。
 
 LAB-ADV-007 的文字排查，分辨 server reject 和 timeout。
 
+[LAB-ADV-007](https://github.com/benleung2004/ccna-study/blob/main/study/learning/labs-professional.md#lab-adv-007)
+
 #### 複習摘要
 
 身份、授權及記帳可分別查。
@@ -769,11 +785,13 @@ LAB-ADV-007 的文字排查，分辨 server reject 和 timeout。
 
 #### 技術為何存在
 
-管理面涵蓋 SSH、Console、API、SNMP，和路由控制、一般數據面分開設計。以管理 VRF、來源限制、受信任的身份及稽核分層。
+安全控制的目的在可預測地限制訪問及保存可稽核的證據，保護設備控制與正常流量。
 
 #### 運作原理
 
 管理面涵蓋 SSH、Console、API、SNMP，和路由控制、一般數據面分開設計。以管理 VRF、來源限制、受信任的身份及稽核分層。
+
+封包從入埠依介面屬性、接入認證、安全策略和 routing 查表。到設備本身的流量可能進 CPU，控制面 Policy 另處理。每個控制應有清楚的允許條件和回復路徑。
 
 #### 重要概念
 
@@ -803,6 +821,8 @@ show ip ssh、show users、show running-config，核對 line vty。
 
 LAB-ADV-007。先驗管理網段，試一個允許及拒絕來源。
 
+[LAB-ADV-007](https://github.com/benleung2004/ccna-study/blob/main/study/learning/labs-professional.md#lab-adv-007)
+
 #### 複習摘要
 
 管控入口、身份、權限與稽核都要有證據。
@@ -830,11 +850,13 @@ LAB-ADV-007。先驗管理網段，試一個允許及拒絕來源。
 
 #### 技術為何存在
 
-介面 ACL 管穿過該入口／出口的資料流量；CoPP 按轉交本機 CPU 的分類限速，保護 routing/control、管理和協定報文。
+安全控制的目的在可預測地限制訪問及保存可稽核的證據，保護設備控制與正常流量。
 
 #### 運作原理
 
 介面 ACL 管穿過該入口／出口的資料流量；CoPP 按轉交本機 CPU 的分類限速，保護 routing/control、管理和協定報文。
+
+封包從入埠依介面屬性、接入認證、安全策略和 routing 查表。到設備本身的流量可能進 CPU，控制面 Policy 另處理。每個控制應有清楚的允許條件和回復路徑。
 
 #### 重要概念
 
@@ -863,6 +885,8 @@ show ip access-lists、show policy-map control-plane、show processes cpu sorted
 #### 實驗及文字推演
 
 LAB-ADV-007 從 CPU、ACL 和 CoPP 模擬結果縮小範圍。
+
+[LAB-ADV-007](https://github.com/benleung2004/ccna-study/blob/main/study/learning/labs-professional.md#lab-adv-007)
 
 #### 複習摘要
 

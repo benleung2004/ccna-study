@@ -17,11 +17,13 @@
 
 #### 技術為何存在
 
-128-bit 位址寫成八組十六進制。連續零群組可用一次 ::，每組前導零可省略。Global、ULA（fc00::/7）、Link-local（fe80::/10）用途不同，IPv6 沒有 IPv4 式廣播。
+IPv6 擴充位址空間，使用更清楚的 Scope 和群組控制訊息，以明確區分同一鏈路和跨路由服務。
 
 #### 運作原理
 
 128-bit 位址寫成八組十六進制。連續零群組可用一次 ::，每組前導零可省略。Global、ULA（fc00::/7）、Link-local（fe80::/10）用途不同，IPv6 沒有 IPv4 式廣播。
+
+出站前先以 Prefix 和 Router Advertisement 判斷目的是否 on-link。NDP 建立下一跳 MAC，Router 查自己的 IPv6 FIB。Router 不替 IPv6 來源分片，透過 ICMPv6 Packet Too Big 讓來源處理。
 
 #### 重要概念
 
@@ -78,11 +80,13 @@ Router 發 RA，Prefix Information 指示 Autonomous 等旗標供主機形成位
 
 #### 技術為何存在
 
-Router 發 RA，Prefix Information 指示 Autonomous 等旗標供主機形成位址。M=1 表示可使用 stateful DHCPv6，O=1 提示其他資料。Default Router 主要來自 RA 的 Router Lifetime。
+IPv6 擴充位址空間，使用更清楚的 Scope 和群組控制訊息，以明確區分同一鏈路和跨路由服務。
 
 #### 運作原理
 
 Router 發 RA，Prefix Information 指示 Autonomous 等旗標供主機形成位址。M=1 表示可使用 stateful DHCPv6，O=1 提示其他資料。Default Router 主要來自 RA 的 Router Lifetime。
+
+出站前先以 Prefix 和 Router Advertisement 判斷目的是否 on-link。NDP 建立下一跳 MAC，Router 查自己的 IPv6 FIB。Router 不替 IPv6 來源分片，透過 ICMPv6 Packet Too Big 讓來源處理。
 
 #### 重要概念
 
@@ -139,11 +143,13 @@ RA 指出 Router 和 Prefix；DHCPv6 可提供地址與選項。
 
 #### 技術為何存在
 
-靜態路由把指定目的 Prefix 指向 next hop 或介面。/128 只匹配單一位址，::/0 為預設。相同 Prefix 的備援可用較高 AD。
+IPv6 擴充位址空間，使用更清楚的 Scope 和群組控制訊息，以明確區分同一鏈路和跨路由服務。
 
 #### 運作原理
 
 靜態路由把指定目的 Prefix 指向 next hop 或介面。/128 只匹配單一位址，::/0 為預設。相同 Prefix 的備援可用較高 AD。
+
+出站前先以 Prefix 和 Router Advertisement 判斷目的是否 on-link。NDP 建立下一跳 MAC，Router 查自己的 IPv6 FIB。Router 不替 IPv6 來源分片，透過 ICMPv6 Packet Too Big 讓來源處理。
 
 #### 重要概念
 
@@ -263,11 +269,13 @@ IPv6 依 NDP 學鄰居，RA 協助學前綴和預設路由。ICMPv6 亦承擔 Pa
 
 #### 技術為何存在
 
-IPv6 依 NDP 學鄰居，RA 協助學前綴和預設路由。ICMPv6 亦承擔 Packet Too Big 等必要控制訊息。
+IPv6 擴充位址空間，使用更清楚的 Scope 和群組控制訊息，以明確區分同一鏈路和跨路由服務。
 
 #### 運作原理
 
 IPv6 依 NDP 學鄰居，RA 協助學前綴和預設路由。ICMPv6 亦承擔 Packet Too Big 等必要控制訊息。
+
+出站前先以 Prefix 和 Router Advertisement 判斷目的是否 on-link。NDP 建立下一跳 MAC，Router 查自己的 IPv6 FIB。Router 不替 IPv6 來源分片，透過 ICMPv6 Packet Too Big 讓來源處理。
 
 #### 重要概念
 
@@ -389,11 +397,13 @@ Gateway 提供三層轉送；Trunk 提供 VLAN 的鏈路。
 
 #### 技術為何存在
 
-多台 L3 裝置維護虛擬 IP/MAC。Host 用虛擬 IP 作 Gateway；角色變動後另一台接手。可監控上聯及調整優先值。
+FHRP 減少端點需手動更改 Default Gateway 的情況，維持單一可用的虛擬閘道。
 
 #### 運作原理
 
 多台 L3 裝置維護虛擬 IP/MAC。Host 用虛擬 IP 作 Gateway；角色變動後另一台接手。可監控上聯及調整優先值。
+
+候選裝置交換同 group 的狀態，主用負責虛擬 IP/MAC。適用的追蹤項目可調整優先度。切換須同時滿足 VLAN、上游、鄰居快取與回程。
 
 #### 重要概念
 
@@ -576,11 +586,13 @@ TCP 用 sequence、acknowledgment、window 與重傳提供 byte stream；UDP 留
 
 #### 技術為何存在
 
-先分類再標記，擁塞時根據 policy 排程及丟棄。Policer 對超額封包採丟棄或重標。Shaper 先以佇列暫留超額 burst。
+QoS 用於在擁塞時按服務目標選擇優先處理，並讓合約速率或政策可量測。
 
 #### 運作原理
 
 先分類再標記，擁塞時根據 policy 排程及丟棄。Policer 對超額封包採丟棄或重標。Shaper 先以佇列暫留超額 burst。
+
+先在信任邊界確認標記，再讓所選出口策略分類。Queue 動作在擁塞時影響順序。整形可能增加延遲但緩和 burst，而 policing 對超額流量可直接丟棄或重標。
 
 #### 重要概念
 
@@ -637,11 +649,13 @@ DNS 將名稱查到資源記錄，Syslog 送事件，SNMP 經 manager/agent 讀�
 
 #### 技術為何存在
 
-DNS 將名稱查到資源記錄，Syslog 送事件，SNMP 經 manager/agent 讀取管理資料或接通知，TFTP 做簡易檔案傳送。
+基礎服務提供取址、名稱、時間或管理證據，各自可靠才能減少跨層誤診。
 
 #### 運作原理
 
 DNS 將名稱查到資源記錄，Syslog 送事件，SNMP 經 manager/agent 讀取管理資料或接通知，TFTP 做簡易檔案傳送。
+
+端點需要合適 IP 與 Gateway。服務可能在遠端，需要轉送、ACL 及回程都成立。資料回來後依服務格式處理，例如 DNS 資源記錄有 TTL，DHCP 有租約。
 
 #### 重要概念
 
@@ -698,11 +712,13 @@ running-config 在記憶體即時生效，startup-config 是啟動點。備份�
 
 #### 技術為何存在
 
-running-config 在記憶體即時生效，startup-config 是啟動點。備份和恢復要核對設備、傳輸方向、檔案內容以及應用影響。
+管理操作需要持續訪問能力、資料完整性及變更恢復能力。
 
 #### 運作原理
 
 running-config 在記憶體即時生效，startup-config 是啟動點。備份和恢復要核對設備、傳輸方向、檔案內容以及應用影響。
+
+Console 與 VTY 走不同存取路徑。運行中的配置與重新開機讀的配置分開；備份要驗方向、可讀性、權限和完整性。
 
 #### 重要概念
 
@@ -761,11 +777,13 @@ DHCP snooping 根據可信方向處理 DHCP，動態建立 IP/MAC/VLAN/Port 對�
 
 #### 技術為何存在
 
-DHCP snooping 根據可信方向處理 DHCP，動態建立 IP/MAC/VLAN/Port 對照。DAI 驗證部分 ARP 與 binding，相應靜態位址須設計允許規則。
+安全控制的目的在可預測地限制訪問及保存可稽核的證據，保護設備控制與正常流量。
 
 #### 運作原理
 
 DHCP snooping 根據可信方向處理 DHCP，動態建立 IP/MAC/VLAN/Port 對照。DAI 驗證部分 ARP 與 binding，相應靜態位址須設計允許規則。
+
+封包從入埠依介面屬性、接入認證、安全策略和 routing 查表。到設備本身的流量可能進 CPU，控制面 Policy 另處理。每個控制應有清楚的允許條件和回復路徑。
 
 #### 重要概念
 
@@ -856,7 +874,7 @@ show ip route、查任一明細目的和任何彙總內的缺洞。
 
 #### 實驗及文字推演
 
-BEN-D06 類型文字練習：60/24/10 hosts 分配後寫出仍可用的 IP 範圍。
+VLSM 文字練習：50/20/8 hosts 分配後寫出仍可用的 IP 範圍。
 
 #### 複習摘要
 

@@ -721,6 +721,8 @@ curl --fail-with-body -sS https://example.test/inventory 是命令格式示例�
 
 LAB-ADV-008；以本機 JSON 校驗 parser，找出 type error、空結果和重複操作的差別。
 
+[LAB-ADV-008](https://github.com/benleung2004/ccna-study/blob/main/study/learning/labs-professional.md#lab-adv-008)
+
 #### 複習摘要
 
 REST 常搭配 HTTP，GET 讀取，POST 常建立或觸發，PUT 典型完整替換，PATCH 部分更新；實際含義查 API 文件。200/202/204 表不同階段。
@@ -786,6 +788,8 @@ curl --fail-with-body -sS https://example.test/inventory 是命令格式示例�
 
 LAB-ADV-008；以本機 JSON 校驗 parser，找出 type error、空結果和重複操作的差別。
 
+[LAB-ADV-008](https://github.com/benleung2004/ccna-study/blob/main/study/learning/labs-professional.md#lab-adv-008)
+
 #### 複習摘要
 
 JSON object 的 key 用雙引號，array 有次序，boolean 為 true/false，不接受尾逗號。XML 以標記與 namespace 結構化。YAML 的縮排和型態亦要查 schema。
@@ -850,6 +854,8 @@ curl --fail-with-body -sS https://example.test/inventory 是命令格式示例�
 畫外部應用、控制器、AP/交換器，標兩個方向及各自故障證據。
 
 LAB-ADV-008；以本機 JSON 校驗 parser，找出 type error、空結果和重複操作的差別。
+
+[LAB-ADV-008](https://github.com/benleung2004/ccna-study/blob/main/study/learning/labs-professional.md#lab-adv-008)
 
 #### 複習摘要
 
@@ -980,6 +986,8 @@ curl --fail-with-body -sS https://example.test/inventory 是命令格式示例�
 校驗一份帶尾逗號的 inventory，寫一個 GET 後需驗證的欄位。
 
 LAB-ADV-008；以本機 JSON 校驗 parser，找出 type error、空結果和重複操作的差別。
+
+[LAB-ADV-008](https://github.com/benleung2004/ccna-study/blob/main/study/learning/labs-professional.md#lab-adv-008)
 
 #### 複習摘要
 

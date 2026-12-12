@@ -171,6 +171,42 @@
 - [NEW-090 EEM Applet](encor-03.md#new-090)
 - [NEW-091 Controller API 與 HTTP 回應](encor-04.md#new-091)
 
+## ENARSI
+
+- [NEW-051 Advanced OSPF LSAs and area types](enarsi-01.md#new-051)
+- [NEW-052 OSPF adjacency troubleshooting](enarsi-01.md#new-052)
+- [NEW-053 EIGRP topology and troubleshooting](enarsi-01.md#new-053)
+- [NEW-054 BGP attributes and best path](enarsi-01.md#new-054)
+- [NEW-055 BGP route reflectors and communities](enarsi-01.md#new-055)
+- [NEW-056 Route maps prefix lists distribute lists](enarsi-01.md#new-056)
+- [NEW-057 Route redistribution loops and tags](enarsi-01.md#new-057)
+- [NEW-058 Policy-based routing](enarsi-01.md#new-058)
+- [NEW-059 IPv6 routing troubleshooting](enarsi-01.md#new-059)
+- [NEW-060 VRF-Lite advanced routing](enarsi-01.md#new-060)
+- [NEW-061 MPLS fundamentals and L3VPN](enarsi-01.md#new-061)
+- [NEW-063 GRE / IPsec VPN troubleshooting](enarsi-01.md#new-063)
+- [NEW-062 DMVPN phases and NHRP](enarsi-01.md#new-062)
+- [NEW-064 AAA and device access troubleshooting](enarsi-01.md#new-064)
+- [NEW-065 Control plane policing](enarsi-01.md#new-065)
+- [NEW-066 IPv6 security and ACL troubleshooting](enarsi-02.md#new-066)
+- [NEW-067 DHCP / NAT advanced troubleshooting](enarsi-02.md#new-067)
+- [NEW-068 IP SLA / object tracking](enarsi-02.md#new-068)
+- [NEW-069 SNMP / logging / NetFlow troubleshooting](enarsi-02.md#new-069)
+- [NEW-070 Multicast PIM concepts and troubleshooting](enarsi-02.md#new-070)
+- [NEW-092 BFD 故障偵測](enarsi-02.md#new-092)
+- [NEW-093 路由管理距離與摘要除錯](enarsi-02.md#new-093)
+- [NEW-094 uRPF 與不對稱路由](enarsi-02.md#new-094)
+- [NEW-095 IPv6 First Hop Security](enarsi-02.md#new-095)
+- [NEW-096 Catalyst Center Assurance 故障排查](enarsi-02.md#new-096)
+
+## Capstone
+
+- [NEW-071 Campus network build from scratch](capstone-01.md#new-071)
+- [NEW-072 Multi-protocol routing failure scenario](capstone-01.md#new-072)
+- [NEW-073 Full ENCOR mock assessment](capstone-01.md#new-073)
+- [NEW-074 Full ENARSI mock assessment](capstone-01.md#new-074)
+
 ## Lab
 
 - [CCNA Foundation Lab](labs-foundation.md)
+- [ENCOR／ENARSI Lab](labs-professional.md)

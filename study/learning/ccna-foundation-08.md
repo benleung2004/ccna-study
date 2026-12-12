@@ -204,11 +204,13 @@ WLAN 定義接入，Policy 決定使用哪個 VLAN 和轉送模式。
 
 #### 技術為何存在
 
-威脅是可能造成損害的來源；弱點是可被利用的缺陷；緩解降低機會或影響。權限從身份、所需操作、記錄與撤銷建立。
+安全控制的目的在可預測地限制訪問及保存可稽核的證據，保護設備控制與正常流量。
 
 #### 運作原理
 
 威脅是可能造成損害的來源；弱點是可被利用的缺陷；緩解降低機會或影響。權限從身份、所需操作、記錄與撤銷建立。
+
+封包從入埠依介面屬性、接入認證、安全策略和 routing 查表。到設備本身的流量可能進 CPU，控制面 Policy 另處理。每個控制應有清楚的允許條件和回復路徑。
 
 #### 重要概念
 
@@ -265,11 +267,13 @@ IPsec 以 IKE 建立金鑰與安全協商，再以 ESP 保護數據。Tunnel mod
 
 #### 技術為何存在
 
-IPsec 以 IKE 建立金鑰與安全協商，再以 ESP 保護數據。Tunnel mode 通常把原 IP 封包包入外層。Remote Access 的端點之一是使用者設備。
+VPN 將隔離或加密通訊放在共用底層上，便於連接站點或租戶。
 
 #### 運作原理
 
 IPsec 以 IKE 建立金鑰與安全協商，再以 ESP 保護數據。Tunnel mode 通常把原 IP 封包包入外層。Remote Access 的端點之一是使用者設備。
+
+Underlay 提供 Tunnel endpoint 可達性。Overlay 透過封裝承載內部路由。使用 IPsec 時，IKE 的身份和演算法協商成功後，ESP SA 的加解密資料及 counters 才是數據平面的證據。
 
 #### 重要概念
 
@@ -298,6 +302,8 @@ show crypto ikev2 sa、show crypto ipsec sa、show interfaces tunnel 0、路由�
 #### 實驗及文字推演
 
 LAB-ADV-005；紙上為 A/B 擬定 protected subnets 和回程，說明兩種 SA 對故障範圍的意義。
+
+[LAB-ADV-005](https://github.com/benleung2004/ccna-study/blob/main/study/learning/labs-professional.md#lab-adv-005)
 
 #### 複習摘要
 
@@ -389,11 +395,13 @@ A 回傳 IPv4，AAAA 回傳 IPv6，CNAME 指向別名目標，MX 指定郵件入
 
 #### 技術為何存在
 
-A 回傳 IPv4，AAAA 回傳 IPv6，CNAME 指向別名目標，MX 指定郵件入口，NS 指定權威伺服器，PTR 用於反向查詢。
+基礎服務提供取址、名稱、時間或管理證據，各自可靠才能減少跨層誤診。
 
 #### 運作原理
 
 Recursive Resolver 可快取正負回應。查 A/AAAA、CNAME、MX、NS 和 PTR 時要看 authority、CNAME 最終目標與 TTL。
+
+端點需要合適 IP 與 Gateway。服務可能在遠端，需要轉送、ACL 及回程都成立。資料回來後依服務格式處理，例如 DNS 資源記錄有 TTL，DHCP 有租約。
 
 #### 重要概念
 
@@ -450,11 +458,13 @@ SCP 和 SFTP 透過 SSH 使用加密通道，仍需要驗證伺服器身分、�
 
 #### 技術為何存在
 
-SCP 和 SFTP 透過 SSH 使用加密通道，仍需要驗證伺服器身分、檔案權限和完整性。設備支援的 client／server 角色依版本改變。
+管理操作需要持續訪問能力、資料完整性及變更恢復能力。
 
 #### 運作原理
 
 SCP 和 SFTP 透過 SSH 使用加密通道，仍需要驗證伺服器身分、檔案權限和完整性。設備支援的 client／server 角色依版本改變。
+
+Console 與 VTY 走不同存取路徑。運行中的配置與重新開機讀的配置分開；備份要驗方向、可讀性、權限和完整性。
 
 #### 重要概念
 
@@ -607,6 +617,8 @@ ansible-playbook --syntax-check play.yml（安裝依賴後），看 recap 及逐
 #### 實驗及文字推演
 
 LAB-ADV-008；用兩份模擬 recap 解釋一台 unreachable、一台 ok 代表甚麼。
+
+[LAB-ADV-008](https://github.com/benleung2004/ccna-study/blob/main/study/learning/labs-professional.md#lab-adv-008)
 
 #### 複習摘要
 

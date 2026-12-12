@@ -51,6 +51,8 @@ ACL counters、AAA logs、CoPP、DAI、Port Security、治理。
 
 LAB-ADV-007；三個匿名樣本依安全層級分類並驗證。
 
+[LAB-ADV-007](https://github.com/benleung2004/ccna-study/blob/main/study/learning/labs-professional.md#lab-adv-007)
+
 #### 複習摘要
 
 先找政策套用點，再問通過或拒絕的證據。
@@ -111,6 +113,8 @@ list/dict、function、exceptions、module、json、HTTP client 回應。
 #### 實驗及文字推演
 
 LAB-ADV-008；同一資料加一行空欄，核對程式會連記錯誤。
+
+[LAB-ADV-008](https://github.com/benleung2004/ccna-study/blob/main/study/learning/labs-professional.md#lab-adv-008)
 
 #### 複習摘要
 
@@ -237,6 +241,8 @@ curl --fail-with-body -sS -H 'Accept: application/json' https://example.test/inv
 #### 實驗及文字推演
 
 LAB-ADV-008，比對四種模擬回應。
+
+[LAB-ADV-008](https://github.com/benleung2004/ccna-study/blob/main/study/learning/labs-professional.md#lab-adv-008)
 
 #### 複習摘要
 
@@ -427,6 +433,8 @@ Agent、agentless、Ansible、inventory、idempotence、preview、IaC。
 
 LAB-ADV-008；在 mock inventory 列出無回應設備和差異。
 
+[LAB-ADV-008](https://github.com/benleung2004/ccna-study/blob/main/study/learning/labs-professional.md#lab-adv-008)
+
 #### 複習摘要
 
 比較部署成本與可觀測性，保持變更可核對。
@@ -578,11 +586,13 @@ QoS 在搶同一出口時提供可預測的排程。LLQ 優先處理選定流量
 
 #### 技術為何存在
 
-QoS 在搶同一出口時提供可預測的排程。LLQ 優先處理選定流量，shaping 先把超額 burst 排隊再按速率放行。
+QoS 用於在擁塞時按服務目標選擇優先處理，並讓合約速率或政策可量測。
 
 #### 運作原理
 
 可把 class-map 匹配後的流量交 MQC policy-map。父層 Shaping 反映鏈路合約，子層 LLQ 反映延遲需求，觀察每個 class 的遺失。
+
+先在信任邊界確認標記，再讓所選出口策略分類。Queue 動作在擁塞時影響順序。整形可能增加延遲但緩和 burst，而 policing 對超額流量可直接丟棄或重標。
 
 #### 重要概念
 
@@ -924,6 +934,8 @@ show event manager policy registered、show event manager history events、show 
 #### 實驗及文字推演
 
 LAB-ADV-008 只記錄一個接口事件，查 register/history 並移除。
+
+[LAB-ADV-008](https://github.com/benleung2004/ccna-study/blob/main/study/learning/labs-professional.md#lab-adv-008)
 
 #### 複習摘要
 
