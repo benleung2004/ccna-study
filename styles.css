@@ -66,6 +66,15 @@ h1 { font-size: clamp(1.45rem, 4vw, 2rem); letter-spacing: -.035em; }
 .hero p { max-width: 48ch; color: #d4e8e3; }
 .hero .btn { background: #dbf5df; color: #123c41; font-weight: 650; }
 .hero small { color: #acddce; letter-spacing: .06em; }
+.guided-hero-progress { margin-bottom: 0; font-size: .9rem; }
+.guided-heading { margin: 8px 0 20px; }
+.guided-step h2 { margin-top: 0; }
+.guided-step li + li { margin-top: 8px; }
+.guided-step label[for] { display: block; margin: 16px 0 4px; font-weight: 650; }
+.guided-step textarea { height: auto; min-height: 112px; background: var(--bg); color: var(--text); font: inherit; }
+.guided-check { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 10px; cursor: pointer; }
+.guided-check input { width: 22px; height: 22px; margin: 0; }
+#guided-copy-status:empty { display: none; }
 .card { padding: clamp(15px,3vw,24px); border-radius: 14px; }
 button,.btn,nav a,summary { min-height: 44px; }
 nav a { display: inline-flex; align-items: center; }

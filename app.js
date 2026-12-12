@@ -5,10 +5,9 @@
   var S = load();
   var timerId = null;
 
-  function blank() { return { v: 1, done: {}, srs: {}, scores: {}, flags: {}, labs: {}, subnet: { n: 0, right: 0, ms: 0 }, pre: {}, skip: {} }; }
-  // 舊版備份沒有 pre / skip
+  function blank() { return { v: 1, done: {}, srs: {}, scores: {}, flags: {}, labs: {}, subnet: { n: 0, right: 0, ms: 0 }, pre: {}, skip: {}, guided: {} }; }
   function norm(o) {
-    ["pre", "skip"].forEach(function (k) { if (!o[k] || typeof o[k] !== "object" || Array.isArray(o[k])) o[k] = {}; });
+    ["pre", "skip", "guided"].forEach(function (k) { if (!o[k] || typeof o[k] !== "object" || Array.isArray(o[k])) o[k] = {}; });
     return o;
   }
   function valid(o) {
@@ -158,6 +157,94 @@
   }
 
   // ---------- 頁面 ----------
+  function guidedProgress(lesson) {
+    var stored = S.guided[lesson.id] || {};
+    return {
+      checked: stored.checked && typeof stored.checked === "object" && !Array.isArray(stored.checked) ? stored.checked : {},
+      answer: typeof stored.answer === "string" ? stored.answer : ""
+    };
+  }
+  function guidedCount(lesson, progress) {
+    return lesson.steps.filter(function (step) { return progress.checked[step.id] === true; }).length;
+  }
+  function guidedHero() {
+    var lesson = D.guided.current;
+    return '<section class="hero"><small>從零開始 · ' + esc(lesson.id) + " · 約 " + lesson.minutes + ' 分鐘</small><h1>' +
+      esc(lesson.title) + '</h1><p>' + esc(lesson.goal) + '</p><a class="btn" href="#guided">開啟本課</a>' +
+      '<p class="guided-hero-progress">本機待辦 ' + guidedCount(lesson, guidedProgress(lesson)) + ' / ' + lesson.steps.length +
+      ' · 已核對課次 ' + D.guided.reviewed.length + '</p></section>';
+  }
+  function guided(id) {
+    var lesson = !id || id === D.guided.current.id ? D.guided.current : D.guided.reviewed.find(function (item) { return item.id === id; });
+    if (!lesson) return notFound();
+    var progress = guidedProgress(lesson);
+    var exercises = '<ol>' + lesson.exercises.map(function (exercise) {
+      return '<li>' + esc(exercise) + '</li>';
+    }).join("") + '</ol><label for="guided-answer">我的答案</label><textarea id="guided-answer" rows="5" placeholder="1. …&#10;2. …">' +
+      esc(progress.answer) + '</textarea><p id="guided-save" class="muted">' +
+      (progress.answer ? "草稿已儲存在此瀏覽器。" : "輸入後會在此瀏覽器自動儲存草稿。") + '</p>';
+    app.innerHTML = storageNotice() + '<div class="guided-heading"><div class="muted">' + esc(lesson.id) + ' · 約 ' +
+      lesson.minutes + ' 分鐘</div><h1>' + esc(lesson.title) + '</h1><p>' + esc(lesson.goal) +
+      '</p><p id="guided-count" role="status"></p></div>' +
+      lesson.steps.map(function (step, index) {
+        return '<section class="card guided-step"><h2>' + (index + 1) + ' · ' + esc(step.title) + '</h2>' +
+          step.paragraphs.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join("") +
+          (step.links || []).map(function (link) { return '<p><a href="' + esc(link.url) + '">' + esc(link.label) + '</a></p>'; }).join("") +
+          (step.id === "practice" ? exercises : "") +
+          '<label class="guided-check"><input type="checkbox" data-guided-step="' + esc(step.id) + '"' +
+          (progress.checked[step.id] === true ? ' checked' : '') + '> 已完成這一步</label>' +
+          (step.id === "report" ? '<div class="row"><button id="guided-copy" class="primary">複製回報</button></div>' +
+            '<p id="guided-copy-status" role="status"></p><textarea id="guided-report" aria-label="回報內容" readonly hidden></textarea>' : "") +
+          '</section>';
+      }).join("") + '<div class="card"><h2>下一課</h2><p>' + esc(lesson.next) + '</p>' +
+      (D.guided.reviewed.length ? '<h2>已核對課次</h2><ul>' + D.guided.reviewed.map(function (item) {
+        return '<li><a href="#guided/' + encodeURIComponent(item.id) + '">' + esc(item.id) + ' · ' + esc(item.title) + '</a></li>';
+      }).join("") + '</ul>' : '') + '</div>';
+    var draft = document.getElementById("guided-answer");
+    function showCount() {
+      document.getElementById("guided-count").textContent = '本機待辦 ' + guidedCount(lesson, progress) +
+        ' / ' + lesson.steps.length + ' · 已核對課次 ' + D.guided.reviewed.length;
+    }
+    function storeProgress() {
+      S.guided[lesson.id] = progress;
+      save();
+      document.getElementById("guided-save").textContent = storageOk ? "已儲存在此瀏覽器。" : "儲存失敗。請先複製答案。";
+    }
+    showCount();
+    draft.addEventListener("input", function () {
+      progress.answer = draft.value;
+      storeProgress();
+    });
+    app.querySelectorAll("[data-guided-step]").forEach(function (checkbox) {
+      checkbox.onchange = function () {
+        progress.checked[checkbox.dataset.guidedStep] = checkbox.checked;
+        storeProgress();
+        showCount();
+      };
+    });
+    document.getElementById("guided-copy").onclick = async function () {
+      var status = document.getElementById("guided-copy-status");
+      var report = document.getElementById("guided-report");
+      if (!draft.value.trim()) {
+        status.textContent = "請先在「我的答案」填寫作答。";
+        draft.focus();
+        return;
+      }
+      var text = lesson.id + " · " + lesson.title + "\n已勾選 " + guidedCount(lesson, progress) + " / " +
+        lesson.steps.length + " 步\n\n我的答案\n" + draft.value.trim();
+      try {
+        await navigator.clipboard.writeText(text);
+        report.hidden = true;
+        status.textContent = "已複製。請貼回目前的 ChatGPT 對話。";
+      } catch (e) {
+        report.value = text;
+        report.hidden = false;
+        report.focus();
+        report.select();
+        status.textContent = "請長按下方內容並選擇「複製」，再貼回 ChatGPT。";
+      }
+    };
+  }
   function home() {
     var main = mainTopics(), done = main.filter(function (t) { return S.done[t.id]; }).length;
     var due = dueQuestions().length, next = nextTopic();
@@ -170,7 +257,7 @@
     }).join("");
     var attempts = Object.keys(S.srs).reduce(function (s, k) { return s + S.srs[k].right + S.srs[k].wrong; }, 0);
     var rights = Object.keys(S.srs).reduce(function (s, k) { return s + S.srs[k].right; }, 0);
-    app.innerHTML = storageNotice() + caseHero() +
+    app.innerHTML = storageNotice() + guidedHero() + caseHero() +
       '<div class="stats"><div class="stat"><b>' + done + "/" + main.length + '</b><span class="muted">主線進度</span></div><div class="stat"><b>' + due + '</b><span class="muted">待複習</span></div><div class="stat"><b>' + (attempts ? Math.round(rights / attempts * 100) + "%" : "—") + '</b><span class="muted">答對率</span></div></div>' +
       (due ? '<div class="notice">有 ' + due + ' 題待複習。<a href="#review">先複習</a>，效果比直接看新片好。</div>' : "") +
       '<div class="card">' + nextHtml + '</div><div class="card"><h2 style="margin-top:0">各 Module 進度</h2>' + modules + "</div>";
@@ -500,9 +587,10 @@
   function route() {
     clearInterval(timerId);
     var parts = (location.hash || "#home").slice(1).split("/"), page = parts[0];
-    document.querySelectorAll("nav a").forEach(function (a) { a.classList.toggle("on", a.dataset.nav === page); });
+    document.querySelectorAll("nav a").forEach(function (a) { a.classList.toggle("on", a.dataset.nav === (page === "guided" ? "home" : page)); });
     var pages = { home: home, path: path, list: list, review: review, subnet: subnet, cli: cli, weak: weak, data: data };
     if (page === "topic") topicPage(Number(parts[1]));
+    else if (page === "guided") guided(parts[1]);
     else if (pages[page]) pages[page]();
     else notFound();
     window.scrollTo(0, 0);
