@@ -5,9 +5,10 @@
   var S = load();
   var timerId = null;
 
-  function blank() { return { v: 1, done: {}, srs: {}, scores: {}, flags: {}, labs: {}, subnet: { n: 0, right: 0, ms: 0 }, pre: {}, skip: {}, guided: {} }; }
+  function blank() { return { v: 1, done: {}, srs: {}, scores: {}, flags: {}, labs: {}, subnet: { n: 0, right: 0, ms: 0 }, pre: {}, skip: {}, guided: {}, answerHistory: [] }; }
   function norm(o) {
     ["pre", "skip", "guided"].forEach(function (k) { if (!o[k] || typeof o[k] !== "object" || Array.isArray(o[k])) o[k] = {}; });
+    if (!Array.isArray(o.answerHistory)) o.answerHistory = [];
     return o;
   }
   function valid(o) {
@@ -97,6 +98,12 @@
     save();
   }
 
+  function addAnswer(key, title, question, answer, result) {
+    S.answerHistory.push({
+      key: key, title: title, question: question,
+      answer: answer, result: result, at: new Date().toISOString()
+    });
+  }
   // ---------- 答題元件 ----------
   function quiz(list, opts) {
     var i = 0, right = 0;
@@ -122,7 +129,7 @@
           if (!inp.value.trim()) return;
           inp.disabled = true;
           e.target.querySelector("button").disabled = true;
-          answered(q, checkFill(inp.value, q.answer), q.answer.split("|")[0]);
+          answered(q, checkFill(inp.value, q.answer), q.answer.split("|")[0], inp.value);
         };
       } else {
         box.querySelectorAll(".opt").forEach(function (b) {
@@ -133,14 +140,16 @@
               if (options[Number(x.dataset.i)].right) x.classList.add("right");
             });
             if (!chosen.right) b.classList.add("wrong");
-            answered(q, chosen.right, q.answer[0]);
+            answered(q, chosen.right, q.answer[0], chosen.text);
           };
         });
       }
     }
-    function answered(q, ok, answer) {
+    function answered(q, ok, answer, submitted) {
       if (ok) right++;
+      addAnswer("quiz-" + q.id, "#" + q.topic + " " + topic(q.topic).title, q.text, submitted, ok ? "程式判定答對" : "程式判定答錯");
       if (opts.record !== false) record(q.id, ok);
+      else save();
       var res = document.getElementById("qr");
       res.innerHTML = '<div class="result ' + (ok ? "right" : "wrong") + '"><b>' + (ok ? "答對" : "答錯") + "</b>" + (ok ? "" : "，答案：<code>" + esc(answer) + "</code>") + "<br>" + code(q.exp) + "</div>" +
         '<div class="row"><button class="primary" id="qn">' + (i + 1 < list.length ? "下一題" : "完成") + '</button><button class="link" id="qflag">這題有問題</button></div>';
@@ -161,16 +170,77 @@
     var stored = S.guided[lesson.id] || {};
     return {
       checked: stored.checked && typeof stored.checked === "object" && !Array.isArray(stored.checked) ? stored.checked : {},
-      answer: typeof stored.answer === "string" ? stored.answer : ""
+      answer: typeof stored.answer === "string" ? stored.answer : "",
+      savedAnswer: typeof stored.savedAnswer === "string" ? stored.savedAnswer : ""
     };
   }
   function guidedCount(lesson, progress) {
     return lesson.steps.filter(function (step) { return progress.checked[step.id] === true; }).length;
   }
+  function guidedQuestions(lesson) {
+    return lesson.exercises.map(function (q, index) { return (index + 1) + ". " + q; }).join("\n");
+  }
+  function saveGuidedAnswer(lesson, progress) {
+    var answer = progress.answer.trim();
+    if (answer && progress.savedAnswer !== answer) {
+      addAnswer(lesson.id, lesson.title, guidedQuestions(lesson), answer,
+        "已勾選 " + guidedCount(lesson, progress) + " / " + lesson.steps.length + " 步");
+      progress.savedAnswer = answer;
+    }
+    S.guided[lesson.id] = progress;
+    save();
+  }
+  function allAnswers() {
+    var entries = S.answerHistory.filter(function (entry) {
+      return entry && typeof entry.answer === "string" && typeof entry.title === "string" &&
+        (entry.at === undefined || typeof entry.at === "string");
+    });
+    [D.guided.current].concat(D.guided.reviewed).forEach(function (lesson) {
+      var progress = guidedProgress(lesson), answer = progress.answer.trim();
+      if (answer && answer !== progress.savedAnswer) entries.push({
+        key: lesson.id, title: lesson.title, question: guidedQuestions(lesson),
+        answer: answer, result: "草稿 · 已勾選 " + guidedCount(lesson, progress) + " / " + lesson.steps.length + " 步"
+      });
+    });
+    return entries;
+  }
+  function answerText(entry) {
+    return entry.key + " · " + entry.title + (entry.at ? " · " + new Date(entry.at).toLocaleString("zh-HK") : "") +
+      "\n" + entry.result + "\n\n題目\n" + entry.question + "\n\n我的答案\n" + entry.answer;
+  }
+  async function copyAnswers(text, status, fallback) {
+    try {
+      await navigator.clipboard.writeText(text);
+      fallback.hidden = true;
+      status.textContent = "已複製，可以貼到 ChatGPT。";
+    } catch (e) {
+      fallback.value = text;
+      fallback.hidden = false;
+      fallback.focus();
+      fallback.select();
+      status.textContent = "請長按下方內容，選擇「複製」。";
+    }
+  }
+  function answers() {
+    var entries = allAnswers();
+    app.innerHTML = '<h1>作答紀錄</h1>' + storageNotice() + '<section class="card"><p>同一部裝置上的作答會在這裡保留。準備好時，複製全部並貼到 ChatGPT 請我一起批改。</p>' +
+      (entries.length ? '<div class="row"><button class="primary" id="answers-copy">複製全部作答</button></div>' +
+        '<p id="answers-status" role="status"></p><textarea id="answers-report" aria-label="全部回報內容" readonly hidden></textarea>' : '<p>還沒有作答紀錄。</p>') + '</section>' +
+      entries.slice().reverse().map(function (entry) {
+        return '<details class="card guided-history"><summary>' + esc(entry.title) + ' · ' +
+          esc(entry.at ? new Date(entry.at).toLocaleString("zh-HK") : "草稿") + '</summary><pre>' + esc(answerText(entry)) + '</pre></details>';
+      }).join("");
+    var copy = document.getElementById("answers-copy");
+    if (copy) copy.onclick = function () {
+      return copyAnswers("請一次批改下列作答，按題號分清不同版本，再給我複習重點。\n\n" +
+        entries.map(answerText).join("\n\n────────\n\n"), document.getElementById("answers-status"), document.getElementById("answers-report"));
+    };
+  }
   function guidedHero() {
     var lesson = D.guided.current;
     return '<section class="hero"><small>從零開始 · ' + esc(lesson.id) + " · 約 " + lesson.minutes + ' 分鐘</small><h1>' +
-      esc(lesson.title) + '</h1><p>' + esc(lesson.goal) + '</p><a class="btn" href="#guided">開啟本課</a>' +
+      esc(lesson.title) + '</h1><p>' + esc(lesson.goal) + '</p><div class="row"><a class="btn" href="#guided">開啟本課</a>' +
+      '<a class="btn" href="#answers">作答紀錄</a></div>' +
       '<p class="guided-hero-progress">本機待辦 ' + guidedCount(lesson, guidedProgress(lesson)) + ' / ' + lesson.steps.length +
       ' · 已核對課次 ' + D.guided.reviewed.length + '</p></section>';
   }
@@ -193,7 +263,9 @@
           (step.id === "practice" ? exercises : "") +
           '<label class="guided-check"><input type="checkbox" data-guided-step="' + esc(step.id) + '"' +
           (progress.checked[step.id] === true ? ' checked' : '') + '> 已完成這一步</label>' +
-          (step.id === "report" ? '<div class="row"><button id="guided-copy" class="primary">複製回報</button></div>' +
+          (step.id === "report" ? '<div class="row"><button id="guided-submit" class="primary">儲存本次作答</button>' +
+            '<button id="guided-retry">保留作答並重練</button><a class="btn" href="#answers">查看全部作答</a>' +
+            '<button id="guided-copy">複製本課回報</button></div>' +
             '<p id="guided-copy-status" role="status"></p><textarea id="guided-report" aria-label="回報內容" readonly hidden></textarea>' : "") +
           '</section>';
       }).join("") + '<div class="card"><h2>下一課</h2><p>' + esc(lesson.next) + '</p>' +
@@ -222,27 +294,30 @@
         showCount();
       };
     });
-    document.getElementById("guided-copy").onclick = async function () {
-      var status = document.getElementById("guided-copy-status");
-      var report = document.getElementById("guided-report");
+    var status = document.getElementById("guided-copy-status");
+    function submit() {
       if (!draft.value.trim()) {
         status.textContent = "請先在「我的答案」填寫作答。";
         draft.focus();
-        return;
+        return false;
       }
-      var text = lesson.id + " · " + lesson.title + "\n已勾選 " + guidedCount(lesson, progress) + " / " +
-        lesson.steps.length + " 步\n\n我的答案\n" + draft.value.trim();
-      try {
-        await navigator.clipboard.writeText(text);
-        report.hidden = true;
-        status.textContent = "已複製。請貼回目前的 ChatGPT 對話。";
-      } catch (e) {
-        report.value = text;
-        report.hidden = false;
-        report.focus();
-        report.select();
-        status.textContent = "請長按下方內容並選擇「複製」，再貼回 ChatGPT。";
-      }
+      saveGuidedAnswer(lesson, progress);
+      status.textContent = storageOk ? "已保存此版本。需要批改時可一次複製全部作答。" : "無法寫入瀏覽器，請先複製此答案。";
+      return true;
+    }
+    document.getElementById("guided-submit").onclick = submit;
+    document.getElementById("guided-retry").onclick = function () {
+      if (!submit() || !storageOk) return;
+      S.guided[lesson.id] = { checked: {}, answer: "" };
+      save();
+      guided(id);
+      document.getElementById("guided-copy-status").textContent = "上一版已保留，現在可以開始重練。";
+      document.getElementById("guided-answer").focus();
+    };
+    document.getElementById("guided-copy").onclick = function () {
+      if (!submit()) return;
+      return copyAnswers(allAnswers().filter(function (entry) { return entry.key === lesson.id; }).map(answerText).join("\n\n────────\n\n"),
+        status, document.getElementById("guided-report"));
     };
   }
   function home() {
@@ -478,6 +553,7 @@
         clearInterval(timerId);
         var ms = Date.now() - started, ok = input.value.trim() === q.answer;
         S.subnet.n++; S.subnet.ms += ms; if (ok) S.subnet.right++;
+        addAnswer("subnet", "Subnet 計時器", q.text, input.value, (ok ? "程式判定答對" : "程式判定答錯") + " · " + (ms / 1000).toFixed(1) + "s");
         save();
         input.disabled = true;
         e.target.querySelector("button").disabled = true;
@@ -588,7 +664,7 @@
     clearInterval(timerId);
     var parts = (location.hash || "#home").slice(1).split("/"), page = parts[0];
     document.querySelectorAll("nav a").forEach(function (a) { a.classList.toggle("on", a.dataset.nav === (page === "guided" ? "home" : page)); });
-    var pages = { home: home, path: path, list: list, review: review, subnet: subnet, cli: cli, weak: weak, data: data };
+    var pages = { home: home, path: path, list: list, review: review, subnet: subnet, cli: cli, weak: weak, data: data, answers: answers };
     if (page === "topic") topicPage(Number(parts[1]));
     else if (page === "guided") guided(parts[1]);
     else if (pages[page]) pages[page]();
