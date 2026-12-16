@@ -26,12 +26,13 @@ window.CCNA.showWhiteboard = function (app, state, io, id) {
   function ordered(items) {
     return '<ol>' + items.map(function (item) { return '<li>' + esc(item) + '</li>'; }).join("") + '</ol>';
   }
-  function topology(step) {
-    var move = step && step.move;
+  function topology(step, answered) {
+    var arriving = step && step.arrival && !answered;
+    var move = step && (arriving ? step.arrival : step.move);
     var point = function (position) { return (position + 0.5) * 100 / lesson.nodes.length; };
     var board = '<figure class="wb-board" style="--nodes:' + lesson.nodes.length + '"><figcaption>白板 Topology</figcaption><div class="wb-track">' +
       (move ? '<span class="wb-packet" aria-hidden="true" style="--from:' + point(move[0]) + '%;--to:' + point(move[1]) + '%">' +
-        esc(step.label) + '</span>' : '') + '</div><ol class="wb-nodes">';
+        esc(arriving ? "入站" : step.label) + '</span>' : '') + '</div><ol class="wb-nodes">';
     return board + lesson.nodes.map(function (node, i) {
       return '<li' + (move && i >= move[0] && i <= move[1] ? ' class="wb-active"' : '') + '><b>' + esc(node.name) + '</b>' +
         node.details.map(function (detail) { return '<span>' + esc(detail) + '</span>'; }).join("") + '</li>';
@@ -41,6 +42,18 @@ window.CCNA.showWhiteboard = function (app, state, io, id) {
     return '<table class="wb-table"><caption>' + esc(caption) + '</caption><tbody>' + rows.map(function (row) {
       return '<tr><th scope="row">' + esc(row[0]) + '</th><td>' + row.slice(1).map(esc).join(" · ") + '</td></tr>';
     }).join("") + '</tbody></table>';
+  }
+  function comparePacket(rows) {
+    return '<table class="wb-table wb-compare"><caption>封包欄位 · R1 入站與出站</caption>' +
+      '<thead><tr><th scope="col">欄位</th><th scope="col">入站</th><th scope="col">出站</th></tr></thead><tbody>' +
+      rows.map(function (row) {
+        var changed = row[1] !== row[2];
+        return '<tr><th scope="row">' + esc(row[0]) + '</th><td><code>' + esc(row[1]) + '</code>' +
+          (row[3] ? '<small>' + esc(row[3]) + '</small>' : '') + '</td><td' +
+          (changed ? ' class="wb-changed"' : '') + '><code>' + esc(row[2]) + '</code>' +
+          (row[4] ? '<small>' + esc(row[4]) + '</small>' : '') +
+          '<small class="wb-change-label">' + (changed ? "已改" : "相同") + '</small></td></tr>';
+      }).join("") + '</tbody></table>';
   }
   function focusElement(id) {
     document.getElementById(id).focus();
@@ -83,10 +96,9 @@ window.CCNA.showWhiteboard = function (app, state, io, id) {
         "練習 " + (run.index - review.length - lesson.frames.length + 1) + " / " + lesson.practice.length;
       var content = '<section class="card wb-step"><p class="muted">' + esc(part) + '</p>';
       if (step.title) content += '<h2 id="wb-title" tabindex="-1">' + esc(step.title) + '</h2>';
-      if (step.move) content += topology(step);
+      if (step.move) content += topology(step, answered);
       if (step.text) content += '<p>' + esc(step.text) + '</p>';
       if (step.layers && answered) content += table(step.layers, "TCP/IP 同 OSI 對照");
-      if (step.fields && (!step.revealFields || answered)) content += table(step.fields, "出口資料");
       if (step.cli) content += step.cli.map(function (output) { return '<pre>' + esc(output) + '</pre>'; }).join("");
       content += '<h3 class="wb-question"' + (!step.title ? ' id="wb-title" tabindex="-1"' : '') + '>' + esc(step.prompt) + '</h3>';
       content += step.options.map(function (option, i) {
@@ -98,7 +110,8 @@ window.CCNA.showWhiteboard = function (app, state, io, id) {
         var ok = selected === step.correct;
         content += '<div class="result ' + (ok ? "right" : "wrong") + '" id="wb-feedback" tabindex="-1"><b>' +
           (ok ? "答啱" : "正確答案係 " + esc(step.options[step.correct])) + '</b><p>' + esc(step.feedback) +
-          '</p></div><div class="row"><button class="primary" id="wb-next">' +
+          '</p></div>' + (step.comparison ? comparePacket(step.comparison) : '') +
+          '<div class="row"><button class="primary" id="wb-next">' +
           (run.index === steps.length - 1 ? "睇本課總結" : "下一步") + '</button></div>';
       }
       app.innerHTML += content + '</section>';

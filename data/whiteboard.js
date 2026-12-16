@@ -46,10 +46,15 @@ window.CCNA.whiteboard = {
         feedback: "第一跳交俾 Default Gateway。ARP 問 192.0.2.1 嘅 MAC，HTTPS 封包嘅目的 IP 保持 198.51.100.20。"
       },
       {
-        id: "route", title: "R1 換新 Frame", move: [2, 3], label: "轉送",
-        text: "R1 收到原本嘅 Frame，拆開 Ethernet 標頭，按目的 IP 查路由。呢度先假設 R1 已知 Server 嘅 MAC，同埋路徑冇 NAT。R1 喺輸出介面加新 Ethernet 標頭再轉送。",
-        fields: [["R1 出口嘅 Frame", "來源 MAC 改為 R1 出口介面，目的 MAC 係 Server"], ["裡面嘅 IPv4 封包", "源／目的 IP 維持，TTL 減 1"]],
-        revealFields: true,
+        id: "route", title: "R1 換新 Frame", arrival: [1, 2], move: [2, 3], label: "轉送",
+        text: "R1 收到 Frame，按目的 IP 查路由。假設 R1 已知 Server 嘅 MAC，而路徑冇 NAT。先估一估轉送後嘅欄位會點。",
+        comparison: [
+          ["來源 MAC", "02:00:00:00:00:10", "02:00:00:00:00:02", "PC-A", "R1 出口"],
+          ["目的 MAC", "02:00:00:00:00:01", "02:00:00:00:00:20", "R1 入口", "Server"],
+          ["來源 IP", "192.0.2.10", "192.0.2.10"],
+          ["目的 IP", "198.51.100.20", "198.51.100.20"],
+          ["IPv4 TTL", "64", "63"]
+        ],
         concept: "rewrite",
         prompt: "R1 轉送後，以下邊一項講得啱？",
         options: ["換新 Ethernet 標頭，封包仍然去 198.51.100.20", "Ethernet 標頭一直相同", "目的 IP 改成 198.51.100.1"],

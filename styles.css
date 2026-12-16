@@ -91,7 +91,17 @@ h1 { font-size: clamp(1.45rem, 4vw, 2rem); letter-spacing: -.035em; }
 .wb-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .wb-table caption { text-align: left; font-weight: 650; }
 .wb-table th, .wb-table td { border-bottom: 1px solid var(--line); text-align: left; padding: 5px; }
+.wb-compare { margin: 16px 0; table-layout: fixed; }
+.wb-compare th:first-child { width: 22%; }
+.wb-compare td { vertical-align: top; overflow-wrap: anywhere; }
+.wb-compare code { font-size: clamp(.64rem, 2.7vw, .91rem); }
+.wb-compare small { display: block; font-size: .72rem; }
+.wb-compare .wb-change-label { color: var(--muted); }
+.wb-changed { background: var(--good-bg); box-shadow: inset 3px 0 var(--good); }
+.wb-changed .wb-change-label { color: var(--good); font-weight: 700; }
 @media (prefers-reduced-motion: no-preference) {
+  .wb-compare .wb-changed { animation: wb-highlight .65s ease-out; }
+  @keyframes wb-highlight { from { background: transparent; } }
   .wb-table tr { animation: wb-draw .3s ease-out backwards; }
   .wb-table tr:nth-child(2) { animation-delay: .12s; }
   .wb-table tr:nth-child(3) { animation-delay: .24s; }
