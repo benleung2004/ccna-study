@@ -5,9 +5,9 @@
   var S = load();
   var timerId = null;
 
-  function blank() { return { v: 1, done: {}, srs: {}, scores: {}, flags: {}, labs: {}, subnet: { n: 0, right: 0, ms: 0 }, pre: {}, skip: {}, guided: {}, answerHistory: [] }; }
+  function blank() { return { v: 1, done: {}, srs: {}, scores: {}, flags: {}, labs: {}, subnet: { n: 0, right: 0, ms: 0 }, pre: {}, skip: {}, guided: {}, whiteboard: {}, answerHistory: [] }; }
   function norm(o) {
-    ["pre", "skip", "guided"].forEach(function (k) { if (!o[k] || typeof o[k] !== "object" || Array.isArray(o[k])) o[k] = {}; });
+    ["pre", "skip", "guided", "whiteboard"].forEach(function (k) { if (!o[k] || typeof o[k] !== "object" || Array.isArray(o[k])) o[k] = {}; });
     if (!Array.isArray(o.answerHistory)) o.answerHistory = [];
     return o;
   }
@@ -332,7 +332,9 @@
     }).join("");
     var attempts = Object.keys(S.srs).reduce(function (s, k) { return s + S.srs[k].right + S.srs[k].wrong; }, 0);
     var rights = Object.keys(S.srs).reduce(function (s, k) { return s + S.srs[k].right; }, 0);
-    app.innerHTML = storageNotice() + guidedHero() + caseHero() +
+    app.innerHTML = storageNotice() + '<section class="card wb-entry"><h2>互動白板 · OSI 同 TCP/IP</h2>' +
+      '<p>跟拓撲睇封包逐跳行。每答一條，先揭曉解釋，再去下一格。</p><a class="btn primary" href="#whiteboard">開啟互動白板</a></section>' +
+      guidedHero() + caseHero() +
       '<div class="stats"><div class="stat"><b>' + done + "/" + main.length + '</b><span class="muted">主線進度</span></div><div class="stat"><b>' + due + '</b><span class="muted">待複習</span></div><div class="stat"><b>' + (attempts ? Math.round(rights / attempts * 100) + "%" : "—") + '</b><span class="muted">答對率</span></div></div>' +
       (due ? '<div class="notice">有 ' + due + ' 題待複習。<a href="#review">先複習</a>，效果比直接看新片好。</div>' : "") +
       '<div class="card">' + nextHtml + '</div><div class="card"><h2 style="margin-top:0">各 Module 進度</h2>' + modules + "</div>";
@@ -667,6 +669,9 @@
     var pages = { home: home, path: path, list: list, review: review, subnet: subnet, cli: cli, weak: weak, data: data, answers: answers };
     if (page === "topic") topicPage(Number(parts[1]));
     else if (page === "guided") guided(parts[1]);
+    else if (page === "whiteboard") D.showWhiteboard(app, S, {
+      escape: esc, save: save, addAnswer: addAnswer, storageNotice: storageNotice
+    }, parts[1]);
     else if (pages[page]) pages[page]();
     else notFound();
     window.scrollTo(0, 0);

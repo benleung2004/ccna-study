@@ -76,6 +76,31 @@ h1 { font-size: clamp(1.45rem, 4vw, 2rem); letter-spacing: -.035em; }
 .guided-check input { width: 22px; height: 22px; margin: 0; }
 #guided-copy-status:empty, #answers-status:empty { display: none; }
 .guided-history pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.wb-entry h2, .wb-step h2 { margin-top: 0; }
+.wb-step > .muted { margin-bottom: 4px; }
+.wb-board { margin: 14px 0; padding: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; }
+.wb-board figcaption { font-weight: 650; }
+.wb-track { position: relative; height: 38px; }
+.wb-track::before { content: ""; position: absolute; top: 23px; left: calc(50% / var(--nodes)); right: calc(50% / var(--nodes)); height: 2px; background: var(--muted); }
+.wb-packet { position: absolute; left: var(--to); top: 7px; min-width: 32px; padding: 1px 6px; border-radius: 5px; background: var(--accent); color: var(--accent-text); text-align: center; font-size: .78rem; white-space: nowrap; transform: translateX(-50%); animation: wb-motion 1.3s ease-out; }
+@keyframes wb-motion { from { left: var(--from); } to { left: var(--to); } }
+.wb-nodes { display: grid; grid-template-columns: repeat(var(--nodes), minmax(0, 1fr)); gap: 4px; list-style: none; margin: 0; padding: 0; }
+.wb-nodes li { min-width: 0; border: 1px solid var(--line); border-radius: 7px; padding: 3px; text-align: center; font-size: .86rem; background: var(--card); }
+.wb-nodes li.wb-active { border-color: var(--accent); }
+.wb-nodes span { display: block; font: .7rem/1.4 ui-monospace, Menlo, monospace; overflow-wrap: anywhere; color: var(--muted); }
+.wb-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.wb-table caption { text-align: left; font-weight: 650; }
+.wb-table th, .wb-table td { border-bottom: 1px solid var(--line); text-align: left; padding: 5px; }
+@media (prefers-reduced-motion: no-preference) {
+  .wb-table tr { animation: wb-draw .3s ease-out backwards; }
+  .wb-table tr:nth-child(2) { animation-delay: .12s; }
+  .wb-table tr:nth-child(3) { animation-delay: .24s; }
+  .wb-table tr:nth-child(4) { animation-delay: .36s; }
+  @keyframes wb-draw { from { opacity: 0; transform: translateY(4px); } }
+}
+.wb-question { font-size: 1.06rem; margin-bottom: 8px; }
+.wb-step .result p { margin: 4px 0; }
+@media (prefers-reduced-motion: reduce) { .wb-packet { animation: none; } }
 .card { padding: clamp(15px,3vw,24px); border-radius: 14px; }
 button,.btn,nav a,summary { min-height: 44px; }
 nav a { display: inline-flex; align-items: center; }
