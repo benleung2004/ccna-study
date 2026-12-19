@@ -28,15 +28,45 @@ window.CCNA.showWhiteboard = function (app, state, io, id) {
   }
   function topology(step, answered) {
     var arriving = step && step.arrival && !answered;
-    var move = step && (arriving ? step.arrival : step.move);
+    var reply = step && answered && step.reply;
+    var move = step && (reply || (arriving ? step.arrival : step.move));
+    var label = step && (reply ? "回覆" : arriving ? "入站" : step.label);
+    var branch = lesson.branch;
     var point = function (position) { return (position + 0.5) * 100 / lesson.nodes.length; };
-    var board = '<figure class="wb-board" style="--nodes:' + lesson.nodes.length + '"><figcaption>白板 Topology</figcaption><div class="wb-track">' +
+    function icon(node) {
+      return '<i class="wb-device wb-device-' + esc(node.icon) + '" aria-hidden="true"></i>';
+    }
+    var board = '<figure class="wb-board' + (state.whiteboard.motionOff ? ' wb-motion-off' : '') + '" style="--nodes:' +
+      lesson.nodes.length + (branch ? ';--branch:' + point(branch.from) + '%' : '') +
+      (lesson.networks ? ';--boundary:' + point(lesson.boundary) + '%' : '') +
+      '"><figcaption>網絡拓撲</figcaption><div class="wb-track' +
+      (branch ? ' wb-has-branch' : '') + (lesson.networks ? ' wb-has-networks' : '') + '">' +
+      (branch ? '<span class="wb-branch-line" aria-hidden="true"></span>' : '') +
       (move ? '<span class="wb-packet" aria-hidden="true" style="--from:' + point(move[0]) + '%;--to:' + point(move[1]) + '%">' +
-        esc(arriving ? "入站" : step.label) + '</span>' : '') + '</div><ol class="wb-nodes">';
-    return board + lesson.nodes.map(function (node, i) {
-      return '<li' + (move && i >= move[0] && i <= move[1] ? ' class="wb-active"' : '') + '><b>' + esc(node.name) + '</b>' +
-        node.details.map(function (detail) { return '<span>' + esc(detail) + '</span>'; }).join("") + '</li>';
-    }).join("") + '</ol></figure>';
+        esc(label) + '</span>' : '') +
+      (branch && step && step.branch && !reply ? '<span class="wb-packet wb-packet-flood" aria-hidden="true">ARP</span>' : '') +
+      '<ol class="wb-nodes" aria-label="由 PC-A 經 SW1 同 R1 連接 Server">';
+    board += lesson.nodes.map(function (node, i) {
+      return '<li' + (move && i >= Math.min(...move) && i <= Math.max(...move) ? ' class="wb-active"' : '') + '>' +
+        icon(node) + '<b>' + esc(node.name) + '</b></li>';
+    }).join("") + '</ol>' + (branch ? '<div class="wb-branch-node">' + icon(branch) + '<b>' + esc(branch.name) + '</b></div>' : '') +
+      '</div><ul class="wb-addresses">';
+    board += lesson.nodes.concat(branch || []).map(function (node) {
+      return '<li><b>' + esc(node.name) + '</b> ' + esc(node.details.join(' · ')) + '</li>';
+    }).join("") + '</ul>';
+    if (lesson.networks) board += '<p class="wb-networks">' + lesson.networks.map(esc).join(' <span aria-hidden="true">|</span> ') + '</p>';
+    if (step && step.headers) board += '<ol class="wb-headers" aria-label="封裝次序">' + step.headers.map(function (label) {
+      return '<li>' + esc(label) + '</li>';
+    }).join("") + '</ol>';
+    return board + '</figure>';
+  }
+  function addressTable() {
+    return '<details class="wb-address-table"><summary>查看裝置嘅 IP 同 MAC</summary>' +
+      '<table class="wb-table"><thead><tr><th scope="col">裝置／介面</th><th scope="col">IP</th><th scope="col">MAC</th></tr></thead><tbody>' +
+      lesson.addresses.map(function (row) {
+        return '<tr><th scope="row">' + esc(row[0]) + '</th><td><code>' + esc(row[1]) + '</code></td><td><code>' +
+          esc(row[2]) + '</code></td></tr>';
+      }).join("") + '</tbody></table></details>';
   }
   function table(rows, caption) {
     return '<table class="wb-table"><caption>' + esc(caption) + '</caption><tbody>' + rows.map(function (row) {
@@ -96,7 +126,10 @@ window.CCNA.showWhiteboard = function (app, state, io, id) {
         "練習 " + (run.index - review.length - lesson.frames.length + 1) + " / " + lesson.practice.length;
       var content = '<section class="card wb-step"><p class="muted">' + esc(part) + '</p>';
       if (step.title) content += '<h2 id="wb-title" tabindex="-1">' + esc(step.title) + '</h2>';
-      if (step.move) content += topology(step, answered);
+      if (step.move) content += '<div id="wb-scene">' + topology(step, answered) + '</div>' +
+        '<div class="row wb-controls"><button id="wb-replay">重播動畫</button>' +
+        '<button id="wb-motion" aria-label="動畫" aria-pressed="true">動畫：開</button></div>' +
+        (lesson.addresses ? addressTable() : '');
       if (step.text) content += '<p>' + esc(step.text) + '</p>';
       if (step.layers && answered) content += table(step.layers, "TCP/IP 同 OSI 對照");
       if (step.cli) content += step.cli.map(function (output) { return '<pre>' + esc(output) + '</pre>'; }).join("");
@@ -115,6 +148,27 @@ window.CCNA.showWhiteboard = function (app, state, io, id) {
           (run.index === steps.length - 1 ? "睇本課總結" : "下一步") + '</button></div>';
       }
       app.innerHTML += content + '</section>';
+      if (step.move) {
+        var scene = document.getElementById("wb-scene");
+        var replay = document.getElementById("wb-replay");
+        var toggle = document.getElementById("wb-motion");
+        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var updateControls = function () {
+          var enabled = !reduce && !state.whiteboard.motionOff;
+          replay.disabled = !enabled;
+          toggle.disabled = reduce;
+          toggle.setAttribute("aria-pressed", String(enabled));
+          toggle.textContent = reduce ? "已減少動態效果" : enabled ? "動畫：開" : "動畫：關";
+        };
+        replay.onclick = function () { scene.innerHTML = topology(step, answered); };
+        toggle.onclick = function () {
+          state.whiteboard.motionOff = !state.whiteboard.motionOff;
+          persist();
+          scene.innerHTML = topology(step, answered);
+          updateControls();
+        };
+        updateControls();
+      }
       app.querySelectorAll("[data-wb-option]").forEach(function (button) {
         button.onclick = function () {
           if (Number.isInteger(run.answers[step.id])) return;

@@ -9,10 +9,20 @@ window.CCNA.whiteboard = {
       "用 OSI 同 TCP/IP 嘅層級，解讀 Port、IP 同 Ethernet Frame。"
     ],
     nodes: [
-      { name: "PC-A", details: ["192.0.2.10/24"] },
-      { name: "SW1", details: ["Layer 2"] },
-      { name: "R1", details: ["LAN 192.0.2.1", "Gi0/1 198.51.100.1"] },
-      { name: "Server", details: ["198.51.100.20/24"] }
+      { name: "PC-A", icon: "pc", details: ["192.0.2.10/24"] },
+      { name: "SW1", icon: "switch", details: ["Layer 2"] },
+      { name: "R1", icon: "router", details: ["LAN 192.0.2.1", "Gi0/1 198.51.100.1"] },
+      { name: "Server", icon: "server", details: ["198.51.100.20/24"] }
+    ],
+    branch: { from: 1, name: "PC-B", icon: "pc", details: ["192.0.2.25/24"] },
+    networks: ["LAN A · 192.0.2.0/24", "LAN B · 198.51.100.0/24"],
+    boundary: 2,
+    addresses: [
+      ["PC-A", "192.0.2.10", "02:00:00:00:00:10"],
+      ["PC-B", "192.0.2.25", "02:00:00:00:00:25"],
+      ["R1 入口", "192.0.2.1", "02:00:00:00:00:01"],
+      ["R1 出口", "198.51.100.1", "02:00:00:00:00:02"],
+      ["Server", "198.51.100.20", "02:00:00:00:00:20"]
     ],
     concepts: {
       layers: "OSI 同 TCP/IP 分層",
@@ -23,7 +33,8 @@ window.CCNA.whiteboard = {
     frames: [
       {
         id: "encapsulate", title: "PC-A 準備封包", move: [0, 0], label: "封裝",
-        text: "PC-A 要開 Server 嘅 HTTPS 網頁。白板由上而下加上 TCP、IP 同 Ethernet 標頭。先睇四層各自負責乜嘢。",
+        headers: ["HTTPS 資料", "TCP · Port 443", "IPv4 · 目的 IP", "Ethernet · 目的 MAC 待查"],
+        text: "先拆開一個經 TCP 傳送嘅 HTTPS 封包，睇吓需要加邊啲標頭。送出 Ethernet Frame 之前，PC-A 要知道下一跳嘅 MAC。",
         layers: [
           ["Application", "OSI L5–L7", "HTTPS 資料"],
           ["Transport", "OSI L4", "TCP · 目的 Port 443"],
@@ -37,13 +48,13 @@ window.CCNA.whiteboard = {
         feedback: "Port 喺 TCP／UDP 標頭，屬於 Transport（OSI L4）。HTTPS 就係使用 TCP 嘅應用協定。"
       },
       {
-        id: "arp", title: "PC-A 查第一跳", move: [0, 2], label: "ARP",
-        text: "PC-A 將 封包嘅目的 IP 同本地 /24 比對，發現 Server 喺另一個網段。假設 ARP Cache 係空，PC-A 發 ARP Request。SW1 喺本地 LAN 泛洪，直到 R1 嘅 LAN 介面收到。",
+        id: "arp", title: "PC-A 查第一跳", move: [0, 2], label: "ARP", branch: true, reply: [2, 0],
+        text: "回到 PC-A 第一次準備發送嘅時候。目的 IP 喺另一個網段，而 ARP Cache 係空。PC-A 發 ARP Request，SW1 複製廣播去 R1 嘅 LAN 介面同 PC-B。廣播停留喺 LAN A。",
         concept: "nextHop",
         prompt: "呢個 ARP Request 想查邊個 IP 嘅 MAC？",
         options: ["192.0.2.10（PC-A）", "198.51.100.20（Server）", "192.0.2.1（R1 嘅 LAN 介面）"],
         correct: 2,
-        feedback: "第一跳交俾 Default Gateway。ARP 問 192.0.2.1 嘅 MAC，HTTPS 封包嘅目的 IP 保持 198.51.100.20。"
+        feedback: "第一跳交俾 Default Gateway。ARP 問 192.0.2.1 嘅 MAC，R1 再單播回覆 PC-A。HTTPS 封包嘅目的 IP 保持 198.51.100.20。撳重播可以再睇 ARP Reply 點返去 PC-A。"
       },
       {
         id: "route", title: "R1 換新 Frame", arrival: [1, 2], move: [2, 3], label: "轉送",
@@ -75,8 +86,8 @@ window.CCNA.whiteboard = {
         feedback: "ARP Table 提供 IP → MAC。Routing Table 用目的 IP 查路徑，Switch MAC Table 就用 MAC 查出埠。"
       },
       {
-        id: "trap", title: "常見考試陷阱", move: [0, 1], label: "本地",
-        text: "考題改一個條件就會變答案。假設 PC-B（192.0.2.25/24）亦接上 SW1，同 PC-A 喺同一個 VLAN。",
+        id: "trap", title: "常見考試陷阱", move: [0, 2], label: "ARP", branch: true,
+        text: "今次只改目的地。PC-B（192.0.2.25/24）同 PC-A 喺同一個 VLAN。廣播仍會經 SW1 去同一個 VLAN 嘅其他埠。",
         concept: "nextHop",
         prompt: "如果 PC-A 改為連 PC-B，ARP Cache 又係空，會查邊個地址？",
         options: ["192.0.2.1", "198.51.100.20", "192.0.2.25"],
